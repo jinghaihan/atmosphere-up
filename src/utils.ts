@@ -52,3 +52,16 @@ export function configureHorizonOcBootEntries(content: string): string {
 
   return stringify(settings, { whitespace: false })
 }
+
+export function configureSysPatchBootEntries(content: string): string {
+  const settings = parse(content)
+
+  for (const entry of Object.values(settings)) {
+    if (typeof entry !== 'object' || !entry.pkg3 || String(entry.stock) === '1')
+      continue
+
+    delete entry.kip1patch
+  }
+
+  return stringify(settings, { whitespace: false })
+}

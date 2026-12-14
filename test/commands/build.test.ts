@@ -451,7 +451,7 @@ describe('runCommand', () => {
     expect(resolvePerformanceMonitoring).toHaveBeenCalledWith(['status-monitor'], expect.objectContaining({ resources: [{ module: 'salty-nx' }] }))
   })
 
-  it.each(['21.2.0', '23.0.0'])('uses the requested HOS %s without prompting', async (version) => {
+  it.each(['21.2.0', '23.0.0', '23.0.1', '23.5.0', '23.6.0'])('uses the requested HOS %s without prompting', async (version) => {
     const selected = getBundles().find(bundle => bundle.labels.hos === version)!
     vi.mocked(resolveConfig).mockResolvedValue({ cwd: '/workspace', output: '/workspace/output', pack: false, version })
     await runCommand({ version })

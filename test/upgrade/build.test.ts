@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getBundles } from '../../src/core'
 import { downloadAsset } from '../../src/download'
 import { buildUpgradePack } from '../../src/upgrade'
-import { configureHorizonOcBootEntries } from '../../src/utils'
+import { configureHorizonOcBootEntries, configureSysPatchBootEntries } from '../../src/utils'
 
 vi.mock('../../src/download', () => ({ downloadAsset: vi.fn() }))
 
@@ -93,7 +93,7 @@ describe('buildUpgradePack', () => {
 
     expect(await readFile(join(directory, 'atmosphere/reboot_payload.bin'), 'utf8')).toBe('Hekate payload')
     expect(await readFile(join(directory, 'payload.bin'), 'utf8')).toBe('Hekate payload')
-    expect(await readFile(join(directory, 'bootloader/hekate_ipl.ini'))).toEqual(await readFile(join(cwd, 'assets/defaults/bootloader/hekate_ipl.ini')))
+    expect(await readFile(join(directory, 'bootloader/hekate_ipl.ini'), 'utf8')).toBe(configureSysPatchBootEntries(await readFile(join(cwd, 'assets/defaults/bootloader/hekate_ipl.ini'), 'utf8')))
   })
 
   it.each([false, true])('includes JKSV backup and confirmation defaults with a JKSV-only upgrade and pack=%s', async (pack) => {
@@ -152,6 +152,29 @@ describe('buildUpgradePack', () => {
     expect(await readFile(join(directory, 'atmosphere/config/system_settings.ini'), 'utf8')).toContain('usb30_force_enabled')
     expect((await glob('**/*.ips', { cwd: directory })).length).toBeGreaterThan(0)
     expect(downloadAsset).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(['atmosphere', 'sigpatches'])('installs runtime patches and removes static boot requirements for a HOS 23.6.0 %s upgrade', async (module) => {
+    const bundle = getBundles().find(bundle => bundle.labels.hos === '23.6.0')!
+    const archive = new AdmZip()
+    archive.addFile('atmosphere/contents/420000000000000B/exefs.nsp', Buffer.from('patch service'))
+    archive.addFile('atmosphere/contents/420000000000000B/flags/boot2.flag', Buffer.alloc(0))
+    vi.mocked(downloadAsset).mockResolvedValueOnce(archive.toBuffer())
+
+    await buildUpgradePack({
+      modules: [module],
+      resources: [resource('sys-patch', 'sys-patch.zip')],
+      bundle,
+      directory,
+    })
+
+    expect(await readFile(join(directory, 'atmosphere/contents/420000000000000B/exefs.nsp'), 'utf8')).toBe('patch service')
+    expect(await readFile(join(directory, 'atmosphere/contents/420000000000000B/flags/boot2.flag'))).toHaveLength(0)
+    const boot = await readFile(join(directory, 'bootloader/hekate_ipl.ini'), 'utf8')
+    expect(boot).not.toContain('kip1patch=nosigchk')
+    expect(boot).toContain('[Stock sysMMC]')
+    expect(boot).toContain('stock=1')
+    expect(await glob('**/*.ips', { cwd: directory })).toEqual([])
   })
 
   it('cleans staging after download cancellation', async () => {

@@ -13,6 +13,9 @@ export interface UpgradeResourceOptions extends ExtensionContext {
 
 export async function resolveUpgradeResources(modules: string[], { bundle, extensions = [], ...task }: UpgradeResourceOptions = {}) {
   const core = modules.filter((module): module is keyof typeof CORE_REPO_CONFIG => module in CORE_REPO_CONFIG)
+  if ((modules.includes('horizon-oc') || (modules.includes('sigpatches') && bundle?.patchMode === 'sys-patch')) && !core.includes('sys-patch'))
+    core.push('sys-patch')
+
   const resources = await resolveResources(bundle, { ...task, modules: core })
 
   if (modules.includes('salty-nx'))

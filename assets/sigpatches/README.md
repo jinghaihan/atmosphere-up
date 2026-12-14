@@ -2,7 +2,11 @@
 
 Each ZIP is a standalone patch bundle for extraction into a clean staging directory. Pack assembly can select one bundle without applying incremental updates or merging patch tables at runtime. The CLI uses the manifest to offer supported HOS versions and select the matching Atmosphere release.
 
-`manifest.json` records bundle paths, SHA-256 hashes, sizes, numeric versions, official `atmosphereTag` values, and upstream sources with their original hashes. These records identify resources; they are not a hardware-tested compatibility matrix.
+`manifest.json` records numeric versions, official `atmosphereTag` values, and
+upstream sources with their original hashes. Static entries also have archive
+paths, sizes, and SHA-256 hashes. Schema 3 entries with `patchMode: sys-patch`
+instead require the existing core runtime service and have no static archive.
+These records identify resources; they are not a hardware-tested compatibility matrix.
 
 ## Naming
 
@@ -21,22 +25,30 @@ Files follow `sigpatches-hos-X.Y.Z-ams-X.Y.Z.zip`, with IDs of `hos-X.Y.Z-ams-X.
 | 22.0.0 | 1.11.0 | 1.11.0 | 226 |
 | 22.1.0 | 1.11.1 | 1.11.1 | 191 |
 | 22.5.0 | 1.11.2 | 1.11.2 | 225 |
-| 23.0.0 | 1.12.0 | 1.12.0 | 253 |
+| 23.0.0 | 1.12.1 | 1.12.1 | 418 |
+| 23.0.1 | 1.12.1 | 1.12.1 | 418 |
+| 23.5.0 | 1.12.2 | 1.12.2 | Sys Patch runtime |
+| 23.6.0 | 1.12.3 | 1.12.3 | Sys Patch runtime |
 
-The ten ZIPs total 594,585 bytes (about 581 KiB). Tags were checked against the [official Atmosphere releases](https://github.com/Atmosphere-NX/Atmosphere/releases). Historical tags may retain `prerelease` after a release becomes stable, so the tag alone does not establish its current GitHub release status. Patch compatibility still requires checking the specific build; relevant identifiers remain in source records, patch tables, and notes.
+The eleven ZIPs total 761,607 bytes (about 744 KiB). Tags were checked against the [official Atmosphere releases](https://github.com/Atmosphere-NX/Atmosphere/releases). Historical tags may retain `prerelease` after a release becomes stable, so the tag alone does not establish its current GitHub release status. Patch compatibility still requires checking the specific build; relevant identifiers remain in source records, patch tables, and notes.
+
+HOS 23.5.0 and 23.6.0 use the included Sys Patch service. Their CFW boot entries
+do not require static `nosigchk` patches. See [the upstream evidence and version
+selections](hos-23.6.0.md). All thirteen HOS versions are selectable in the CLI.
 
 Separate historical sources for HOS 20.x, 21.0.x, and 21.1.0 have not been collected. The 21.2.0 source includes older loader patches whose coverage needs further review. The [17.0.0 publisher post](https://gbatemp.net/threads/sigpatches-for-atmosphere-hekate-fss0-fusee-package3.571543/post-10275682) claims coverage from HOS 1.0.0 through 17.0.0; individual 16.0.x mappings are also pending.
 
 ## Preparation
 
-### HOS 23.0.0 resource
+### HOS 23.0.x resources
 
-[HOS 23.0.0 / Atmosphere 1.12.0](hos-23.0.0.md) uses the original publisher ZIP
-with 253 IPS files and 84 patch table sections (76,378 bytes). Its bytes are
-unchanged; only the filename is normalized. Provenance, build evidence, and
-optional module limitations are recorded separately. The CLI supports this pair.
-See its [known issues and follow-up](hos-23.0.0.md#known-issues-and-follow-up)
-for DNS interception, controller support, and Horizon OC boot reports.
+[HOS 23.0.0 and 23.0.1 / Atmosphere 1.12.1](hos-23.0.0.md) use byte-identical
+prepared ZIPs with 418 IPS files and 85 patch table sections (121,700 bytes each).
+They retain all patch resources from the verified AtmoPackVanilla source,
+including the matching official 1.12.1 Loader patch, while excluding unrelated
+pack contents. The former 1.12.0 bundle and its `high risk` hint are replaced.
+Provenance, the published fixes behind the former warning, and remaining optional
+module limitations are recorded separately.
 
 ### Supported bundles
 
@@ -48,7 +60,7 @@ for DNS interception, controller support, and Horizon OC boot reports.
 - IPS payloads retain their upstream bytes. Patch tables are also unchanged except for the premerged 22.0.0 table.
 - Repacked ZIPs use fixed timestamps, sorted paths, and consistent compression settings. Sources that already contain only patch resources can be stored unchanged. Source URLs and original SHA-256 hashes provide provenance.
 
-Bundles retain the complete patch sets and historical entries supplied by their publishers. The collected 23.0.0 resource follows the same policy.
+Bundles retain the complete patch sets and historical entries supplied by their publishers. The collected 23.0.x resources follow the same policy.
 
 ## Assembly and verification
 

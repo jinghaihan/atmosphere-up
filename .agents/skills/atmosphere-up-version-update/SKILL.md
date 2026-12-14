@@ -23,6 +23,22 @@ entry exposes that HOS immediately, including through `--version`. Maintain one
 selected Atmosphere pair per HOS; the current CLI does not offer an Atmosphere
 version picker. Keep existing historical support unless removal was requested.
 
+Manifest schema 3 also supports `patchMode: sys-patch` entries. These use the
+existing core runtime service instead of a static archive. For this mode, verify
+the upstream service asset, `exefs.nsp`, `flags/boot2.flag`, and a reference pack's
+runtime boot configuration. Record the service source and exact official
+Atmosphere tag, omit `file`, `sha256`, `bytes`, and `ips`, and do not fabricate an
+empty archive or require a matching static Loader IPS. Complete the controller,
+firmware, and verification steps below as usual. Describe the upstream evidence
+separately from hardware testing.
+
+Full builds include Sys Patch as a core module. Atmosphere or sigpatches upgrades
+for these entries must include the service and package3 boot configuration without
+`kip1patch=nosigchk`. Hekate and Horizon OC upgrades also include the runtime
+service and matching boot settings so they do not reintroduce the static boot
+requirement. Static entries retain their existing archives and checks; the ZIP
+preparation requirements below apply to static resources.
+
 ## 1. Collect sigpatch sources and select Atmosphere
 
 Start with patch availability. Follow source pages recorded in the manifest,
@@ -44,8 +60,10 @@ source page, direct download URL, byte size, and SHA-256. Preserve unknown
 publishers as null. Use a temporary collection directory outside tracked assets;
 commit the prepared ZIP and provenance, not redundant upstream packages.
 
-Do not add a HOS merely because Atmosphere supports it. If matching patches or
-build evidence are missing, leave it out and report the missing resource. If
+Do not add a HOS merely because Atmosphere supports it. If the chosen static or
+runtime patch mechanism lacks upstream resources or build evidence, leave it out
+and report the missing resource. A missing static IPS is not a blocker when the
+entry explicitly uses the verified runtime service. If
 several credible patch sources disagree, inspect their payloads and document the
 chosen source; do not silently combine conflicting bytes.
 
@@ -143,7 +161,9 @@ Report it explicitly; do not substitute another HOS version.
 ## 6. Verify and deliver
 
 Update the supported-version expectation in `test/core/catalog.test.ts`; its
-archive test checks each bundle's digest. Check every supported HOS has a
+archive test checks each static bundle's digest. For runtime entries, cover the
+required service, startup flag, boot configuration, and upgrade dependencies.
+Check every supported HOS has a
 published Mission Control tag in its mapping. When changing a resolver, cover the
 actual tag/asset behavior with a focused test.
 

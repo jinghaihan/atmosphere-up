@@ -5,7 +5,7 @@ import { dirname, join } from 'pathe'
 import { CORE_REPO_CONFIG, PACK_DEFAULTS } from '../constants'
 import { extractArchive, getBundlePath, writeOutput } from '../core'
 import { installResources } from '../core/install'
-import { sha256 } from '../utils'
+import { configureSysPatchBootEntries, sha256 } from '../utils'
 
 export interface UpgradePackOptions extends TaskOptions {
   modules: string[]
@@ -28,8 +28,10 @@ export async function buildUpgradePack({ modules, resources, bundle, directory, 
       const core = resources.filter(resource => resource.module in CORE_REPO_CONFIG)
       const optional = resources.filter(resource => !(resource.module in CORE_REPO_CONFIG))
       const downloads = await installResources(core, staging, task)
+      const runtimePatches = bundle?.patchMode === 'sys-patch' && (modules.includes('atmosphere') || modules.includes('sigpatches'))
+      const runtimeBoot = runtimePatches || modules.includes('hekate') || modules.includes('horizon-oc')
 
-      if (bundle && (modules.includes('atmosphere') || modules.includes('sigpatches'))) {
+      if (bundle && !runtimePatches && (modules.includes('atmosphere') || modules.includes('sigpatches'))) {
         task.signal?.throwIfAborted()
         task.onProgress?.(`integrating sigpatches for Atmosphere ${bundle.labels.atmosphere}`)
         const sigpatches = await readFile(getBundlePath(bundle))
@@ -49,7 +51,7 @@ export async function buildUpgradePack({ modules, resources, bundle, directory, 
       if (modules.includes('hekate'))
         defaults.add('bootloader')
 
-      if (modules.includes('horizon-oc'))
+      if (modules.includes('horizon-oc') || runtimePatches)
         defaults.add('bootloader/hekate_ipl.ini')
 
       if (modules.includes('ultrahand')) {
@@ -68,6 +70,11 @@ export async function buildUpgradePack({ modules, resources, bundle, directory, 
         await cp(new URL(path, PACK_DEFAULTS), join(staging, path), { recursive: true })
       }
 
+      if (runtimeBoot) {
+        const path = join(staging, 'bootloader/hekate_ipl.ini')
+        await writeFile(path, configureSysPatchBootEntries(await readFile(path, 'utf8')))
+      }
+
       if (modules.includes('hekate')) {
         task.signal?.throwIfAborted()
         task.onProgress?.('setting Hekate reboot payload')
@@ -82,6 +89,7 @@ export async function buildUpgradePack({ modules, resources, bundle, directory, 
       await writeFile(join(staging, 'upgrade-manifest.json'), `${JSON.stringify({
         modules,
         hos: bundle?.labels.hos,
+        patchMode: runtimeBoot ? 'sys-patch' : bundle?.patchMode ?? 'static',
         createdAt: new Date().toISOString(),
         resources: downloads.map(({ resource, sha256 }) => ({
           module: resource.module,

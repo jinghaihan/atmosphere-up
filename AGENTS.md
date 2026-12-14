@@ -54,6 +54,13 @@ version. Use pnpm and follow the installed dependencies and existing modules.
   releases. Mission Control uses its HOS mapping. Other optional modules,
   including Horizon OC, use latest releases. Assemble the selected resources
   without adding HOS or Atmosphere compatibility gates.
+- Manifest entries with `patchMode: sys-patch` use the required Sys Patch runtime
+  service instead of a static archive. Do not require a matching Loader IPS for
+  these entries. Full builds already include the service; Atmosphere and
+  sigpatches upgrades must resolve it as a dependency and include boot settings
+  without `kip1patch=nosigchk`. Hekate and Horizon OC upgrades also use these
+  runtime boot settings and include Sys Patch, even without a selected HOS.
+  Preserve static archives and their hash checks for historical entries.
 - DBI uses the latest DBIPatcher release for both `DBI.nro` and
   `translation_en.bin`, installed as `switch/DBI/translation.bin`. Keep the
   program and translation from the same release; use upstream DBI for `dbi.config`.

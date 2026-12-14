@@ -113,6 +113,9 @@ Use `--no-firmware` to skip firmware downloads.
 
 ### Pack defaults
 
+HOS 23.5.0 and 23.6.0 packs use the included Sys Patch service and matching CFW
+boot settings. Historical HOS selections retain their bundled static patches.
+
 - Overlays use an 8 MiB memory allocation.
 - Cheats start disabled unless configured otherwise. Toggle state is saved only
   when a toggle file already exists, or when remembering toggles is enabled.

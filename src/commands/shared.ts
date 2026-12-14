@@ -19,9 +19,7 @@ export async function promptBundle(version?: string, signal?: AbortSignal) {
     options: bundles.map(bundle => ({
       value: bundle,
       label: bundle.labels.hos,
-      hint: bundle.labels.hos === '23.0.0'
-        ? `atmosphere ${bundle.labels.atmosphere} · ${c.red('high risk')}`
-        : `atmosphere ${bundle.labels.atmosphere}`,
+      hint: `atmosphere ${bundle.labels.atmosphere}${bundle.patchMode === 'sys-patch' ? ' · sys-patch' : ''}`,
     })),
     initialValue: bundles[0],
     signal,

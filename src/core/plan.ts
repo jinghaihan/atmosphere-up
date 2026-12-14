@@ -21,7 +21,11 @@ export interface CoreResourceOptions extends TaskOptions {
 
 export async function resolveResources(bundle: Bundle | undefined, { signal, onProgress, modules }: CoreResourceOptions = {}): Promise<Resource[]> {
   const resources: Resource[] = []
-  const entries = Object.entries(CORE_REPO_CONFIG).filter(([module]) => !modules || modules.includes(module as keyof typeof CORE_REPO_CONFIG))
+  const selected = modules && new Set<string>(modules)
+  if (selected?.has('hekate') || (selected?.has('atmosphere') && bundle?.patchMode === 'sys-patch'))
+    selected.add('sys-patch')
+
+  const entries = Object.entries(CORE_REPO_CONFIG).filter(([module]) => !selected || selected.has(module))
 
   for (const [index, [module, repo]] of entries.entries()) {
     signal?.throwIfAborted()

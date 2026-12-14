@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 2,
-  "preparedOn": "2026-10-01",
-  "description": "Standalone normalized sigpatch bundles for extraction into a clean staging directory. Labels are resource versions, not a tested core compatibility matrix.",
+  "schemaVersion": 3,
+  "preparedOn": "2026-12-14",
+  "description": "HOS and Atmosphere selections with standalone static patch archives or the required Sys Patch runtime module. Resource records are not a hardware-tested compatibility matrix.",
   "bundles": [
     {
       "id": "hos-16.1.0-ams-1.6.1",
@@ -231,29 +231,106 @@
       "atmosphereTag": "1.11.2"
     },
     {
-      "id": "hos-23.0.0-ams-1.12.0",
-      "file": "archives/sigpatches-hos-23.0.0-ams-1.12.0.zip",
+      "id": "hos-23.0.0-ams-1.12.1",
+      "file": "archives/sigpatches-hos-23.0.0-ams-1.12.1.zip",
       "labels": {
         "hos": "23.0.0",
-        "atmosphere": "1.12.0"
+        "atmosphere": "1.12.1"
       },
-      "sha256": "8b437166490b4683bdb36a64458d6ce855247faba203c151290dfba8900d11e9",
-      "bytes": 76378,
-      "ips": 253,
+      "sha256": "d8c8bc634fcccb415247626ba77e74c9251eb23f2c0a63986448b53793be2bc7",
+      "bytes": 121700,
+      "ips": 418,
       "sources": [
         {
-          "file": "Hekate+AMS-package3-sigpatches-Atmosphere-1.12.0-master-28d6a2e11-cfw-23.0.0.zip",
-          "page": "https://gbatemp.net/threads/sigpatches-for-atmosphere-hekate-fss0-fusee-package3.571543/post-10914627",
-          "download": "https://gbatemp.net/attachments/hekate-ams-package3-sigpatches-atmosphere-1-12-0-master-28d6a2e11-cfw-23-0-0-zip.592829/",
-          "publisher": "bth",
-          "sha256": "8b437166490b4683bdb36a64458d6ce855247faba203c151290dfba8900d11e9",
-          "bytes": 76378
+          "file": "AtmoPack-Vanilla_Latest.zip",
+          "page": "https://github.com/THZoria/AtmoPackVanilla/releases/tag/4.1.0",
+          "download": "https://github.com/THZoria/AtmoPackVanilla/releases/download/4.1.0/AtmoPack-Vanilla_Latest.zip",
+          "publisher": "THZoria",
+          "sha256": "9d023fed623cf8fecb4924e9a16451aa4225d84147972b15c1c3fed036d3690e",
+          "bytes": 39213916
         }
       ],
       "notes": [
-        "Original publisher ZIP retained unchanged, including all historical patches and table sections. Official Atmosphere 1.12.0 build 28d6a2e11 has Loader KIP SHA-256 92f34a795aa6f8cfaa2c888e9357f05fbc50da6ede6a34de0a58411eb546e0bc, matching the source."
+        "Patch resources extracted from AtmoPackVanilla 4.1.0; all 418 upstream IPS payloads and the complete 85-section patches.ini are preserved byte-for-byte. Non-patch files and description files are excluded.",
+        "Official Atmosphere 1.12.1 build 6b0c077b4 has Loader KIP SHA-256 fbbb8e067b699940631bb3aff640b7064260f9d2062aa54714b16215753f9fe0, matching the source IPS filename and Loader table section. Atmosphere 1.12.1 includes the dns.mitm and browser-memory fixes missing from 1.12.0.",
+        "The publisher confirms that HOS 23.0.1 did not change Nintendo system modules from 23.0.0. These HOS versions share the same prepared patch resources. The source pack label 23.6.0 is not used as compatibility evidence for newer firmware or Atmosphere builds."
       ],
-      "atmosphereTag": "1.12.0"
+      "atmosphereTag": "1.12.1"
+    },
+    {
+      "id": "hos-23.0.1-ams-1.12.1",
+      "file": "archives/sigpatches-hos-23.0.1-ams-1.12.1.zip",
+      "labels": {
+        "hos": "23.0.1",
+        "atmosphere": "1.12.1"
+      },
+      "sha256": "d8c8bc634fcccb415247626ba77e74c9251eb23f2c0a63986448b53793be2bc7",
+      "bytes": 121700,
+      "ips": 418,
+      "sources": [
+        {
+          "file": "AtmoPack-Vanilla_Latest.zip",
+          "page": "https://github.com/THZoria/AtmoPackVanilla/releases/tag/4.1.0",
+          "download": "https://github.com/THZoria/AtmoPackVanilla/releases/download/4.1.0/AtmoPack-Vanilla_Latest.zip",
+          "publisher": "THZoria",
+          "sha256": "9d023fed623cf8fecb4924e9a16451aa4225d84147972b15c1c3fed036d3690e",
+          "bytes": 39213916
+        }
+      ],
+      "notes": [
+        "Patch resources extracted from AtmoPackVanilla 4.1.0; all 418 upstream IPS payloads and the complete 85-section patches.ini are preserved byte-for-byte. Non-patch files and description files are excluded.",
+        "Official Atmosphere 1.12.1 build 6b0c077b4 has Loader KIP SHA-256 fbbb8e067b699940631bb3aff640b7064260f9d2062aa54714b16215753f9fe0, matching the source IPS filename and Loader table section. Atmosphere 1.12.1 includes the dns.mitm and browser-memory fixes missing from 1.12.0.",
+        "The publisher confirms that HOS 23.0.1 did not change Nintendo system modules from 23.0.0. These HOS versions share the same prepared patch resources. The source pack label 23.6.0 is not used as compatibility evidence for newer firmware or Atmosphere builds."
+      ],
+      "atmosphereTag": "1.12.1"
+    },
+    {
+      "id": "hos-23.5.0-ams-1.12.2",
+      "labels": {
+        "hos": "23.5.0",
+        "atmosphere": "1.12.2"
+      },
+      "atmosphereTag": "1.12.2",
+      "patchMode": "sys-patch",
+      "sources": [
+        {
+          "file": "sys-patch-v1.6.3.0.zip",
+          "page": "https://github.com/impeeza/sys-patch/releases/tag/v1.6.3.0",
+          "download": "https://github.com/impeeza/sys-patch/releases/download/v1.6.3.0/sys-patch-v1.6.3.0.zip",
+          "publisher": "impeeza",
+          "sha256": "089ecb8c951fbfdf892123e229dda7a3412633faddcab7a5f67b261bee945b81",
+          "bytes": 177416
+        }
+      ],
+      "notes": [
+        "Official Atmosphere 1.12.2 build 4e3f37038; Sys Patch supplies runtime patches without a matching static Loader IPS. No static archive is relabeled or required.",
+        "Official Atmosphere release: https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.12.2. Runtime patching is supplied by the upstream Sys Patch service recorded in sources.",
+        "Full builds install Sys Patch as a core module. Atmosphere or sigpatches upgrades include it as a dependency and supply package3 boot entries without a static nosigchk requirement. Runtime patch results and hardware booting have not been tested."
+      ]
+    },
+    {
+      "id": "hos-23.6.0-ams-1.12.3",
+      "labels": {
+        "hos": "23.6.0",
+        "atmosphere": "1.12.3"
+      },
+      "atmosphereTag": "1.12.3",
+      "patchMode": "sys-patch",
+      "sources": [
+        {
+          "file": "sys-patch-v1.6.3.0.zip",
+          "page": "https://github.com/impeeza/sys-patch/releases/tag/v1.6.3.0",
+          "download": "https://github.com/impeeza/sys-patch/releases/download/v1.6.3.0/sys-patch-v1.6.3.0.zip",
+          "publisher": "impeeza",
+          "sha256": "089ecb8c951fbfdf892123e229dda7a3412633faddcab7a5f67b261bee945b81",
+          "bytes": 177416
+        }
+      ],
+      "notes": [
+        "Official Atmosphere 1.12.3 build 5a18bc2f0; Sys Patch supplies runtime patches without a matching static Loader IPS. No static archive is relabeled or required.",
+        "Pack reference: https://github.com/THZoria/AtmoPackVanilla/releases/tag/4.1.0. AtmoPackVanilla includes the Sys Patch service and boot2.flag and omits kip1patch=nosigchk in its V2 package3 boot entry.",
+        "Full builds install Sys Patch as a core module. Atmosphere or sigpatches upgrades include it as a dependency and supply package3 boot entries without a static nosigchk requirement. Runtime patch results and hardware booting have not been tested."
+      ]
     }
   ]
 }

@@ -29,6 +29,32 @@ afterEach(async () => {
 })
 
 describe('buildPack', () => {
+  it.each([false, true])('assembles HOS 23.6.0 with the runtime service and no static boot requirement, with pack=%s', async (pack) => {
+    const bundle = getBundles().find(bundle => bundle.labels.hos === '23.6.0')!
+    const patches = new AdmZip()
+    patches.addFile('atmosphere/contents/420000000000000B/exefs.nsp', Buffer.from('patch service'))
+    patches.addFile('atmosphere/contents/420000000000000B/flags/boot2.flag', Buffer.alloc(0))
+    const sysPatch = { ...resource, module: 'sys-patch', asset: { ...resource.asset, name: 'sys-patch.zip' } }
+    vi.mocked(downloadAsset)
+      .mockResolvedValueOnce(await readFile(join(cwd, 'test/fixtures/core.zip')))
+      .mockResolvedValueOnce(patches.toBuffer())
+    const destination = join(directory, `runtime${pack ? '.zip' : ''}`)
+
+    await buildPack({ bundle, resources: [resource, sysPatch], directory: destination, pack })
+
+    const read = async (path: string) => pack ? new AdmZip(destination).readAsText(path) : readFile(join(destination, path), 'utf8')
+    expect(await read('atmosphere/contents/420000000000000B/exefs.nsp')).toBe('patch service')
+    expect(await read('atmosphere/contents/420000000000000B/flags/boot2.flag')).toBe('')
+    const boot = await read('bootloader/hekate_ipl.ini')
+    expect(boot).not.toContain('kip1patch=nosigchk')
+    expect(boot).toContain('[Stock sysMMC]')
+    expect(boot).toContain('stock=1')
+    const manifest = JSON.parse(await read('pack-manifest.json'))
+    expect(manifest.sigpatches.mode).toBe('sys-patch')
+    expect(manifest.sigpatches.sha256).toBeUndefined()
+    expect(manifest.resources.map((resource: Resource) => resource.module)).toContain('sys-patch')
+  })
+
   it.each([false, true])('installs configured files and ZIPs without optional prompts, before firmware and extra files, with pack=%s', async (pack) => {
     const extra = join(directory, 'personal')
     await mkdir(join(extra, 'switch/.overlays'), { recursive: true })

@@ -1,129 +1,72 @@
-# HOS 23.0.0 patch resource
+# HOS 23.0.x patch resources
 
-Collected on 2026-10-01 for official Atmosphere `1.12.0`, build `28d6a2e11`.
-The CLI supports this pair through both the HOS prompt and `--version 23.0.0`.
+Last checked: **2026-12-14**.
+
+HOS 23.0.0 and 23.0.1 now select official Atmosphere `1.12.1`, build
+`6b0c077b4`. This replaces the previous 23.0.0 / 1.12.0 bundle and removes
+the HOS selector's `high risk` hint. Other historical HOS mappings are unchanged.
 
 ## Provenance
 
 | Field | Value |
 | --- | --- |
-| Publisher | bth |
-| Original filename | `Hekate+AMS-package3-sigpatches-Atmosphere-1.12.0-master-28d6a2e11-cfw-23.0.0.zip` |
-| Source | [Publisher post](https://gbatemp.net/threads/sigpatches-for-atmosphere-hekate-fss0-fusee-package3.571543/post-10914627) |
-| Download | [Original attachment](https://gbatemp.net/attachments/hekate-ams-package3-sigpatches-atmosphere-1-12-0-master-28d6a2e11-cfw-23-0-0-zip.592829/) |
-| Original size | 76,378 bytes |
-| Original SHA-256 | `8b437166490b4683bdb36a64458d6ce855247faba203c151290dfba8900d11e9` |
-| Stored file | [sigpatches-hos-23.0.0-ams-1.12.0.zip](archives/sigpatches-hos-23.0.0-ams-1.12.0.zip) |
-| Stored size | 76,378 bytes |
-| Stored SHA-256 | `8b437166490b4683bdb36a64458d6ce855247faba203c151290dfba8900d11e9` |
-| Contents | 253 IPS files and `bootloader/patches.ini` with 84 sections |
+| Publisher | THZoria |
+| Source | [AtmoPackVanilla 4.1.0](https://github.com/THZoria/AtmoPackVanilla/releases/tag/4.1.0) |
+| Original filename | `AtmoPack-Vanilla_Latest.zip` |
+| Download | [Original asset](https://github.com/THZoria/AtmoPackVanilla/releases/download/4.1.0/AtmoPack-Vanilla_Latest.zip) |
+| Original size | 39,213,916 bytes |
+| Original SHA-256 | `9d023fed623cf8fecb4924e9a16451aa4225d84147972b15c1c3fed036d3690e` |
+| Stored HOS 23.0.0 file | [sigpatches-hos-23.0.0-ams-1.12.1.zip](archives/sigpatches-hos-23.0.0-ams-1.12.1.zip) |
+| Stored HOS 23.0.1 file | [sigpatches-hos-23.0.1-ams-1.12.1.zip](archives/sigpatches-hos-23.0.1-ams-1.12.1.zip) |
+| Stored size, each | 121,700 bytes |
+| Stored SHA-256, each | `d8c8bc634fcccb415247626ba77e74c9251eb23f2c0a63986448b53793be2bc7` |
+| Contents, each | 418 IPS files and `bootloader/patches.ini` with 85 sections |
 
-## Build evidence and archive handling
+The source pack advertises Atmosphere 1.12.3 / HOS 23.6.0, but its patch
+resources still contain the matching 1.12.1 Loader entry and HOS 23.0.0 FS
+sections. The pack's title is not evidence that these patches support a newer
+Loader or FS. Only the verified 23.0.x / 1.12.1 pair is enabled here.
 
-The [official Atmosphere 1.12.0 release](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.12.0)
-supports HOS 23.0.0 and identifies build `28d6a2e11`, matching the publisher's
-archive. Its Loader KIP SHA-256 matches the source's
-`92F34A795AA6F8CFAA2C888E9357F05FBC50DA6EDE6A34DE0A58411EB546E0BC.ips`.
+All upstream IPS payloads under `atmosphere/exefs_patches/` and
+`atmosphere/kip_patches/`, including historical entries, are preserved unchanged.
+The full patch table is also unchanged. Applications, boot configuration,
+payloads, and description files are excluded. The prepared ZIPs use sorted paths
+and fixed timestamps, and require no older bundle or runtime merge.
 
-The stored ZIP is byte-identical to the original attachment; only its filename
-has been normalized. All upstream patches and patch table sections are retained,
-including historical entries. No module selection or patch trimming is applied.
-CRC integrity, SHA-256, and equality with the downloaded source were checked.
-Console testing has not been performed.
+## Build evidence
 
-The CLI's core download and directory assembly completed for this pair with
-optional modules and firmware downloads disabled. All 253 source IPS files and
-the full patch table matched the generated pack byte-for-byte. The firmware
-resolver selected the exact 23.0.0 release and asset; its ZIP was not downloaded
-as part of this check.
+- The [official Atmosphere 1.12.1 release](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.12.1)
+  supplies build `6b0c077b4`.
+- Extracting the Loader KIP from that release's `atmosphere/package3` gives
+  SHA-256 `fbbb8e067b699940631bb3aff640b7064260f9d2062aa54714b16215753f9fe0`.
+  This matches the source IPS filename and `[LOADER:FBBB8E067B699940]` section.
+- The [patch publisher's HOS 23.0.1 explanation](https://gbatemp.net/threads/sigpatches-for-atmosphere-hekate-fss0-fusee-package3.571543/page-375)
+  says Nintendo system modules did not change between 23.0.0 and 23.0.1.
+  Both HOS entries therefore use byte-identical prepared archives.
+- Source archive CRCs, asset size and SHA-256, prepared archive CRCs, IPS record
+  structure, and byte-for-byte equality of all selected payloads were checked.
+  No console boot or gameplay test has been performed.
 
-## Compatibility checks and limitations
+## Previous risk reports
 
-- [Hekate v6.5.4](https://github.com/CTCaer/hekate/releases/tag/v6.5.4) and
-  [Lockpick RCM v2.0.1](https://github.com/impeeza/Lockpick_RCMDecScots/releases/tag/v2.0.1)
-  explicitly support HOS 23.0.0. The existing latest-release resolvers select them.
-- The exact [firmware release](https://github.com/THZoria/NX_Firmware/releases/tag/23.0.0)
-  provides `Firmware.23.0.0.zip` (340,421,224 bytes).
-- Mission Control maps HOS 23.0.0 to `v0.15.2`, the latest published release
-  checked during this update. This is a resource selection, not a claim of
-  verified HOS 23.0.0 compatibility.
-- Horizon OC uses its latest release without an Atmosphere compatibility gate.
-- Sys Patch v1.6.2.3 and Ultrahand v2.5.3 retain their existing latest-release
-  resolution. The sigpatch publisher states that Sys Patch does not require
-  an update for HOS 23.0.0. Other optional modules retain their current resolvers;
-  this metadata does not establish their console-tested compatibility.
+The earlier warning concerned the selected resources and modules, rather than
+HOS 23.0.0 alone:
 
-## Known issues and follow-up
+| Previous issue | Published follow-up |
+| --- | --- |
+| Atmosphere 1.12.0 did not intercept the new DNS resolver commands | [1.12.1](https://github.com/Atmosphere-NX/Atmosphere/releases/tag/1.12.1) added c-ares interception and redesigned the browser memory patches; [issue 2863](https://github.com/Atmosphere-NX/Atmosphere/issues/2863) is closed |
+| Mission Control v0.15.2 lacked explicit 23.0.x support | [v0.16.0](https://github.com/ndeadly/MissionControl/releases/tag/v0.16.0) added support; these HOS mappings now select [v0.16.2](https://github.com/ndeadly/MissionControl/releases/tag/v0.16.2), including the later Bluetooth patch fixes |
+| Horizon OC 2.5.1 had yellow-screen reports with Atmosphere 1.12.0 | [2.6.0-rel](https://github.com/Horizon-OC/Horizon-OC/releases/tag/2.6.0-rel) adapted to 1.12.1; [issue 114](https://github.com/Horizon-OC/Horizon-OC/issues/114) is closed |
 
-Last checked: **2026-10-01**. These notes track upstream problems and reports;
-they do not add installation restrictions. The HOS selector shows a red
-`high risk` hint for 23.0.0, and selected modules are still assembled.
+Horizon OC still resolves latest, currently `2.6.2`, whose notes say its Loader
+was rebuilt for the latest Atmosphere. Its `ams_ver.txt` still says `1.11.2`, so
+that file is stale and is not used as an installation gate. Selecting latest
+does not establish that its replacement Loader works with every older bundle;
+this combination has not been tested on hardware.
 
-| Module | Version checked | Status |
-| --- | --- | --- |
-| Atmosphere DNS.mitm | 1.12.0 | Maintainer-confirmed bug; fix not yet released |
-| Mission Control | v0.15.2 | User-reported HOS 23.0.0 problems; explicit support not yet published |
-| Horizon OC | 2.5.1 | Yellow-screen boot report; project member says adaptation is waiting for the next Atmosphere minor release |
+Hekate resolves latest, currently `v6.5.6`. The exact 23.0.1 firmware release
+and its `Firmware.23.0.1.zip` asset were checked without downloading the firmware.
+Other optional modules retain their existing resolvers. Removal of the old
+warning is not a guarantee against bans or unrelated module incompatibilities.
 
-### Atmosphere: incomplete Nintendo DNS interception
-
-Some HOS 23.0.0 system modules use new `sfdnsres` commands that Atmosphere 1.12.0
-does not intercept. Nintendo connections can therefore get through despite the
-configured hosts rules. The issue reporter also observed an all-blocked result
-from 90DNS Tester while system requests still reached Nintendo; that result does
-not establish that all system DNS requests are intercepted.
-
-- Evidence: [issue 2863](https://github.com/Atmosphere-NX/Atmosphere/issues/2863)
-  and [hexkyz's confirmation](https://github.com/Atmosphere-NX/Atmosphere/issues/2863#issuecomment-5895423675).
-  The maintainer implemented handling for the new Query/Fetch request pair and
-  plans to include it in a subsequent minor release. The issue is still open,
-  and the latest published Atmosphere release checked is 1.12.0.
-- Follow-up: check the [Atmosphere releases](https://github.com/Atmosphere-NX/Atmosphere/releases)
-  for the published fix. Collect patches matching that release's actual build
-  before changing the HOS 23.0.0 bundle's `atmosphereTag` and resource metadata.
-  Signature patches do not fix this DNS bug.
-
-### Mission Control: controller connections and vibration
-
-The [v0.15.2 release notes](https://github.com/ndeadly/MissionControl/releases/tag/v0.15.2)
-declare support for HOS 22.5.0. Users report connection failures on HOS 23.0.0.
-One user tested a separate fork with updated libraries: controllers connected,
-but DualSense/DualShock 4 vibration did not work. That fork is not the release
-selected by this CLI.
-
-- Evidence: [issue 1150](https://github.com/ndeadly/MissionControl/issues/1150),
-  [the connection report](https://github.com/ndeadly/MissionControl/issues/1150#issuecomment-5900524716),
-  and [the fork experiment](https://github.com/ndeadly/MissionControl/issues/1150#issuecomment-5910749021).
-  These are user reports, not a maintainer confirmation of universal failure.
-- Current selection: `assets/mission-control/versions.json` maps 23.0.0 to
-  `v0.15.2`; integration is allowed. This mapping does not prove compatibility.
-- Follow-up: check [Mission Control releases](https://github.com/ndeadly/MissionControl/releases)
-  for explicit HOS 23.0.0 support and controller/rumble fixes, then update the
-  23.0.0 mapping to the intended published tag and verify its ZIP asset.
-
-### Horizon OC: yellow screen during boot
-
-A user reports a yellow screen with HOS 23.0.0, Atmosphere 1.12.0, and Hekate
-6.5.4 when the Horizon OC boot entries are enabled. Horizon OC 2.5.1 still lists
-Atmosphere 1.11.2 in its `ams_ver.txt`. This version declaration alone does not
-establish the cause of the reported failure.
-
-- Evidence: [issue 114](https://github.com/Horizon-OC/Horizon-OC/issues/114),
-  [the project member's release-plan response](https://github.com/Horizon-OC/Horizon-OC/issues/114#issuecomment-5895980779),
-  and [2.5.1 version metadata](https://github.com/Horizon-OC/Horizon-OC/blob/2.5.1/ams_ver.txt).
-  The response says the project is waiting for the next Atmosphere minor release
-  because of the DNS bug and additional reported browser memory concerns.
-- Current selection: latest release; no `ams_ver.txt` installation check.
-- Follow-up: check [Horizon OC releases](https://github.com/Horizon-OC/Horizon-OC/releases)
-  and issue 114 for an adaptation targeting the updated Atmosphere/HOS pair.
-  Verify that the existing `dist.zip` layout and boot configuration still match
-  the resolver. Do not describe successful extraction as a successful boot test.
-
-### Closing or updating these records
-
-- Record the new upstream version, source link, and check date when a fix ships.
-- Keep release notes, user reports, and local console tests distinguishable.
-- Reassess the 23.0.0 `high risk` hint after checking the published fixes above.
-  A successful pack build alone does not establish that these issues are fixed.
-- Compatibility of other optional modules has not been established on hardware
-  in this repository. Do not add more modules to the issue list without evidence.
+For the newer HOS target, see [HOS 23.6.0 resource status](hos-23.6.0.md).
