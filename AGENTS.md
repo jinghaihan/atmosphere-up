@@ -40,7 +40,20 @@ version. Use pnpm and follow the installed dependencies and existing modules.
 - Follow pncat's mode dispatch style: CAC receives `[mode] [...modules]`, the
   first argument selects `build` or `upgrade`, and configuration is resolved
   before dispatch. Default to `build`; let CAC parse the variadic module array.
-- `upgrade` always shows a grouped multi-select containing all core and optional
+- Without module arguments, `upgrade` first reads `atmosphere-up.lock.json` or
+  migrates `pack-manifest.json` from the working directory. For installed packs,
+  select a target HOS, then show one full-screen grouped update list using the
+  same layout and key bindings as ai-chat-cleaner's `src/prompts.ts`. Each row
+  selects an update; core components form one atomic row and other plugins each
+  occupy their own row. Space toggles, arrows navigate/details, and Enter applies
+  the selected updates once. Do not use sequential confirmation pages.
+  Include installed Horizon OC in the core group and
+  Mission Control when changing HOS. A declined core update must keep the old
+  HOS for plugin resolution. Preserve configuration, unrelated files, and
+  declined modules; back up replaced files and roll back failed transactions.
+  Never replace or remove the SD root through `writeOutput`.
+- With explicit module arguments, or outside an installed pack, `upgrade`
+  shows a grouped multi-select containing all core and optional
   modules. Default to no selection; module arguments only preselect items.
   Resolve and install the final selection with required dependencies. Ask for
   HOS only when needed for Atmosphere, sigpatches, or Mission Control, or when
@@ -110,6 +123,11 @@ version. Use pnpm and follow the installed dependencies and existing modules.
   lives in `assets/defaults`; change these defaults only when the task calls for it.
 - `assets` is included in the npm package and referenced by built modules. Do not
   move configuration into embedded strings or assume it lives under `dist`.
+- Finalize lock files after overlay configuration and `extra` overrides, before
+  compression. Record asset IDs, update timestamps, hashes, install recipes,
+  and final file ownership. A legacy manifest has no trustworthy file inventory;
+  do not infer obsolete files from it. Do not follow symlinks while updating an
+  installed pack. Keep configured extension regexes serializable in the lock.
 
 ## Implementation conventions
 

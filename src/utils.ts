@@ -60,7 +60,11 @@ export function configureSysPatchBootEntries(content: string): string {
     if (typeof entry !== 'object' || !entry.pkg3 || String(entry.stock) === '1')
       continue
 
-    delete entry.kip1patch
+    const patches = String(entry.kip1patch ?? '').split(',').filter(patch => patch && patch !== 'nosigchk')
+    if (patches.length)
+      entry.kip1patch = patches.join(',')
+    else
+      delete entry.kip1patch
   }
 
   return stringify(settings, { whitespace: false })

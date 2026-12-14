@@ -1,10 +1,12 @@
 import type { Bundle, Resource } from '../core'
-import type { TaskOptions } from '../types'
+import type { InstalledResource } from '../core/install'
+import type { ConfiguredExtension, TaskOptions } from '../types'
 import { copyFile, cp, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'pathe'
 import { CORE_REPO_CONFIG, PACK_DEFAULTS } from '../constants'
 import { extractArchive, getBundlePath, writeOutput } from '../core'
 import { installResources } from '../core/install'
+import { snapshotPack, writePackLock } from '../lock'
 import { configureSysPatchBootEntries, sha256 } from '../utils'
 
 export interface UpgradePackOptions extends TaskOptions {
@@ -15,15 +17,19 @@ export interface UpgradePackOptions extends TaskOptions {
   replace?: boolean
   pack?: boolean
   extra?: string
+  extensions?: ConfiguredExtension[]
+  writeLock?: boolean
 }
 
-export async function buildUpgradePack({ modules, resources, bundle, directory, replace, pack, extra, ...task }: UpgradePackOptions): Promise<void> {
+export async function buildUpgradePack({ modules, resources, bundle, directory, replace, pack, extra, extensions = [], writeLock = false, ...task }: UpgradePackOptions): Promise<void> {
+  const installed: InstalledResource[] = []
   await writeOutput({
     ...task,
     directory,
     replace,
     pack,
     extra,
+    finalize: writeLock ? async staging => writePackLock(staging, await snapshotPack(staging, { bundle, downloads: installed, extra, extensions })) : undefined,
     populate: async (staging) => {
       const core = resources.filter(resource => resource.module in CORE_REPO_CONFIG)
       const optional = resources.filter(resource => !(resource.module in CORE_REPO_CONFIG))
@@ -83,6 +89,7 @@ export async function buildUpgradePack({ modules, resources, bundle, directory, 
       }
 
       downloads.push(...await installResources(optional, staging, task))
+      installed.push(...downloads)
 
       task.signal?.throwIfAborted()
       task.onProgress?.('writing upgrade manifest')

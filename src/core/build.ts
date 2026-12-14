@@ -1,10 +1,12 @@
 import type { ConfiguredExtension, TaskOptions } from '../types'
 import type { Bundle } from './catalog'
+import type { InstalledResource } from './install'
 import type { Resource } from './plan'
 import { copyFile, cp, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'pathe'
 import { PACK_DEFAULTS } from '../constants'
 import { resolveConfiguredExtensions } from '../extensions/configured'
+import { snapshotPack, writePackLock } from '../lock'
 import { configureSysPatchBootEntries, sha256 } from '../utils'
 import { extractArchive } from './archive'
 import { getBundlePath } from './catalog'
@@ -25,6 +27,7 @@ export interface BuildOptions extends TaskOptions {
 
 export async function buildPack({ bundle, resources, directory, replace = false, pack = false, extra, extensions = [], ...task }: BuildOptions): Promise<void> {
   const { signal, onProgress } = task
+  const installed: InstalledResource[] = []
 
   await writeOutput({
     ...task,
@@ -32,6 +35,7 @@ export async function buildPack({ bundle, resources, directory, replace = false,
     replace,
     pack,
     extra,
+    finalize: async staging => writePackLock(staging, await snapshotPack(staging, { bundle, downloads: installed, extensions, extra })),
     populate: async (staging) => {
       const sigpatches = bundle.patchMode === 'sys-patch' ? undefined : await readFile(getBundlePath(bundle))
       if (sigpatches && sha256(sigpatches) !== bundle.sha256)
@@ -73,6 +77,7 @@ export async function buildPack({ bundle, resources, directory, replace = false,
 
       signal?.throwIfAborted()
       downloads.push(...await installResources(firmware, staging, task))
+      installed.push(...downloads)
 
       signal?.throwIfAborted()
       onProgress?.('writing pack manifest')

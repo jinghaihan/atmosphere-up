@@ -20,9 +20,10 @@ export interface OutputOptions extends TaskOptions {
   populate: (staging: string) => Promise<void>
   pack?: boolean
   extra?: string
+  finalize?: (staging: string) => Promise<void>
 }
 
-export async function writeOutput({ directory, replace = false, populate, pack = false, extra, signal, onProgress }: OutputOptions): Promise<void> {
+export async function writeOutput({ directory, replace = false, populate, finalize, pack = false, extra, signal, onProgress }: OutputOptions): Promise<void> {
   signal?.throwIfAborted()
 
   await mkdir(dirname(directory), { recursive: true })
@@ -48,6 +49,9 @@ export async function writeOutput({ directory, replace = false, populate, pack =
         },
       })
     }
+
+    signal?.throwIfAborted()
+    await finalize?.(staging)
 
     signal?.throwIfAborted()
     const result = pack ? join(temporary, 'pack.zip') : staging

@@ -32,8 +32,8 @@ RCM, 90DNS Tester, Ovl Sysmodules, sys-patch, and Ultrahand use their latest rel
 | Ovl Sysmodules | [ppkantorski/ovl-sysmodules](https://github.com/ppkantorski/ovl-sysmodules) | Background module status, memory usage, startup settings, and controls for supported modules |
 | Sigpatches | [Supported versions](./assets/sigpatches/README.md) | Patches for the selected HOS and Atmosphere versions |
 
-Reboot to Payload returns to Hekate. Each pack includes a manifest listing its
-module versions.
+Reboot to Payload returns to Hekate. Full packs include a manifest and an
+`atmosphere-up.lock.json` recording its installed modules and files.
 
 Ultrahand opens with **L + D-pad Down**.
 
@@ -53,7 +53,39 @@ firmware update, export them again from the updated system.
 
 ### Module upgrades
 
-Use `upgrade` to update individual core, optional, or configured modules.
+Run `upgrade` inside an SD card root or a copied pack directory to check and
+update the installed modules in place:
+
+```sh
+cd /Volumes/SWITCH
+npx atmosphere-up upgrade
+```
+
+The lock file preserves module selections, exact releases, asset hashes, and
+configured extension sources. Packs with an older `pack-manifest.json` can also
+be upgraded; a lock file is written after a successful update. Files not tracked
+by the older manifest are retained.
+
+Choose updates from one terminal list: the core components occupy one row and
+each other module occupies its own row. Space toggles an update, Right opens
+its details, and Enter applies the selection.
+
+Atmosphere, Hekate, and Sys Patch can be upgraded together for the chosen HOS.
+Installed Horizon OC and, when changing HOS, Mission Control join that core
+update. Other installed modules can be updated individually. Existing user
+configuration and unrelated SD card files are retained. Required boot settings
+are updated without replacing custom boot entries. Replaced files are backed
+up under `.atmosphere-up-backups/`; failed or cancelled file operations roll back.
+Modified managed binaries must be moved aside before replacing their module.
+
+Use `--version 23.6.0` to select the target HOS directly. This prepares files for
+that HOS; it does not install the console's system firmware.
+
+Pass module names explicitly to generate a separate update pack instead:
+
+```sh
+npx atmosphere-up upgrade dbi jksv
+```
 
 Upgrade packs include the selected modules and their required dependencies in
 SD card layout. Copy the contents to the SD card root and merge them to update.

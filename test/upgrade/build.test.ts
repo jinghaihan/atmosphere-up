@@ -8,6 +8,7 @@ import { glob } from 'tinyglobby'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getBundles } from '../../src/core'
 import { downloadAsset } from '../../src/download'
+import { LOCK_FILENAME } from '../../src/lock'
 import { buildUpgradePack } from '../../src/upgrade'
 import { configureHorizonOcBootEntries, configureSysPatchBootEntries } from '../../src/utils'
 
@@ -69,6 +70,7 @@ describe('buildUpgradePack', () => {
       expect(archive.readAsText('switch/DBI/translation.bin')).toBe('translation_en.bin')
       expect(archive.getEntries().some(entry => entry.entryName.startsWith('atmosphere/'))).toBe(false)
       expect(archive.getEntry('pack/switch/DBI/DBI.nro')).toBeNull()
+      expect(archive.getEntry(LOCK_FILENAME)).toBeNull()
     }
     else {
       expect(await glob('**/*', { cwd: directory, onlyFiles: true })).toEqual(expect.arrayContaining([
@@ -78,6 +80,7 @@ describe('buildUpgradePack', () => {
         'upgrade-manifest.json',
       ]))
       expect(await glob('atmosphere/**', { cwd: directory })).toEqual([])
+      expect(await glob(LOCK_FILENAME, { cwd: directory })).toEqual([])
     }
   })
 

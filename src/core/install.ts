@@ -1,16 +1,29 @@
 import type { TaskOptions } from '../types'
 import type { Resource } from './plan'
+import { Buffer } from 'node:buffer'
 import { mkdir, writeFile } from 'node:fs/promises'
+import AdmZip from 'adm-zip'
 import { dirname, join } from 'pathe'
 import { downloadAsset } from '../download'
+import { safePackPath } from '../lock'
 import { formatDownloadProgress, sha256 } from '../utils'
 import { extractArchive } from './archive'
 
+export interface InstalledResource {
+  resource: Resource
+  sha256: string
+  files: string[]
+}
+
 export async function installResources(resources: Resource[], directory: string, { signal, onProgress }: TaskOptions = {}) {
-  const downloads: { resource: Resource, sha256: string }[] = []
+  const downloads: InstalledResource[] = []
 
   for (const [index, resource] of resources.entries()) {
     signal?.throwIfAborted()
+    if (resource.target)
+      safePackPath(resource.target)
+    if (resource.directory)
+      safePackPath(resource.directory)
 
     const label = `${resource.module} [${index + 1}/${resources.length}]`
     onProgress?.(`downloading ${label} · ${formatDownloadProgress(0, resource.asset.size)}`)
@@ -37,7 +50,11 @@ export async function installResources(resources: Resource[], directory: string,
       await resource.configure(directory)
     }
 
-    downloads.push({ resource, sha256: sha256(data) })
+    const files = resource.target
+      ? [resource.target]
+      : new AdmZip(Buffer.from(data)).getEntries().filter(entry => !entry.isDirectory && (!resource.paths || resource.paths.some(path => entry.entryName === path || entry.entryName.startsWith(path.endsWith('/') ? path : `${path}/`)))).map(entry => join(resource.directory || '', entry.entryName))
+
+    downloads.push({ resource, sha256: sha256(data), files })
   }
 
   return downloads

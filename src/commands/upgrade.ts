@@ -6,10 +6,20 @@ import c from 'ansis'
 import { resolve } from 'pathe'
 import tildify from 'tildify'
 import { promptExtensionSettings } from '../extensions'
+import { readPackLock } from '../lock'
 import { buildUpgradePack, getModuleGroups, resolveUpgradeResources } from '../upgrade'
+import { runInstalledUpgrade } from './installed-upgrade'
 import { confirmOutput, promptBundle } from './shared'
 
 export async function runUpgradeCommand(config: Options): Promise<void> {
+  const installed = !config.modules?.length && await readPackLock(config.cwd || process.cwd())
+  if (installed) {
+    if (config.pack)
+      throw new Error('in-place upgrades do not use --pack. pass module names to generate a separate update pack')
+    await runInstalledUpgrade(config, installed)
+    return
+  }
+
   const groups = getModuleGroups(config.extensions)
   const options = Object.values(groups).flat()
   const initialValues: string[] = []
@@ -80,7 +90,7 @@ export async function runUpgradeCommand(config: Options): Promise<void> {
 
     const resources = await resolveUpgradeResources(modules, { ...task, ...settings, bundle, extensions: config.extensions })
 
-    await buildUpgradePack({ ...task, modules, resources, bundle, directory: destination, replace, pack: config.pack, extra: config.extra })
+    await buildUpgradePack({ ...task, modules, resources, bundle, directory: destination, replace, pack: config.pack, extra: config.extra, extensions: config.extensions })
 
     spinner.stop(c.green('upgrade pack assembled'))
   }
